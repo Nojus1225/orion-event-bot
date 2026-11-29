@@ -15,6 +15,10 @@ import (
 	"gorm.io/gorm"
 )
 
+func ptrTo(n int) *int {
+	return &n
+}
+
 func init() {
 	handlers.RegisterCommand(handlers.Command{
 		Name:        "lodge",
@@ -27,6 +31,8 @@ func init() {
 					Name:        "snowflakes",
 					Description: "Number of snowflakes to put in the lodge",
 					Required:    true,
+					MinValue:    ptrTo(1),
+					MaxValue:    ptrTo(25),
 				},
 			},
 		},
