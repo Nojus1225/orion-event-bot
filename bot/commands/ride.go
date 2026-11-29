@@ -12,6 +12,7 @@ import (
 
 	"github.com/disgoorg/disgo/discord"
 	"github.com/disgoorg/disgo/events"
+	"gorm.io/gorm"
 )
 
 func init() {
@@ -88,18 +89,19 @@ func init() {
 			currentTile := utils.GetTile(user.Position, vars.Plate)
 
 			var tileToMove int = 0
+			var energyCost int = 0
 			var isImmune bool = false
 			var isAvalanche bool = false
 			switch customId {
 			case "ride-buttonGreen-" + event.User().ID.String():
-				user.Energy -= 1
+				energyCost = 1
 				tileToMove = rand.Intn(2)
 				isImmune = true
 			case "ride-buttonRed-" + event.User().ID.String():
-				user.Energy -= 1
+				energyCost = 1
 				tileToMove = rand.Intn(4)
 			case "ride-buttonBlack-" + event.User().ID.String():
-				user.Energy -= 2
+				energyCost = 2
 				if rand.Intn(10) <= 5 {
 					tileToMove = rand.Intn(3) + 3
 				} else {
@@ -118,7 +120,14 @@ func init() {
 				return
 			}
 
-			if user.Energy < 0 {
+			res := b.DB.GormDB.Model(&db.User{}).
+				Where("id = ? AND energy >= ?", user.ID, energyCost).
+				Update("energy", gorm.Expr("energy - ?", energyCost))
+			if res.Error != nil {
+				fmt.Println("DB error:", res.Error)
+				return
+			}
+			if res.RowsAffected == 0 {
 				if err := event.CreateMessage(discord.NewMessageCreateV2(
 					discord.NewContainer(
 						discord.NewTextDisplay(localizeText(core.GetLocalizer(event.Locale().String()), "RideNoEnergy", nil, "You have no energy left.")),
@@ -128,6 +137,7 @@ func init() {
 				}
 				return
 			}
+			user.Energy -= energyCost
 
 			if !isImmune {
 				switch currentTile.SpecialCase {

@@ -12,6 +12,7 @@ import (
 	"github.com/disgoorg/disgo/discord"
 	"github.com/disgoorg/disgo/events"
 	"github.com/nicksnyder/go-i18n/v2/i18n"
+	"gorm.io/gorm"
 )
 
 func init() {
@@ -79,6 +80,28 @@ func init() {
 				}
 			}
 
+			res := b.DB.GormDB.Model(&db.User{}).
+				Where("id = ? AND energy >= ?", user.ID, 1).
+				Update("energy", gorm.Expr("energy - ?", 1))
+			if res.Error != nil {
+				fmt.Println("DB err:", res.Error)
+				return
+			}
+			if res.RowsAffected == 0 {
+				noEnergyText, _ := loc.Localize(&i18n.LocalizeConfig{
+					MessageID: "SearchNoEnergy",
+				})
+				msg := discord.NewMessageCreateV2(
+					discord.NewContainer(
+						discord.NewSection(
+							discord.NewTextDisplay(func() string { t, _ := loc.Localize(&i18n.LocalizeConfig{MessageID: "SearchTitle"}); return t }()),
+							discord.NewTextDisplay(noEnergyText),
+						).WithAccessory(discord.NewThumbnail(*event.User().AvatarURL())),
+					).WithAccentColor(0xED4245),
+				)
+				_ = event.CreateMessage(msg)
+				return
+			}
 			user.Energy -= 1
 
 			if err := b.DB.GormDB.Save(&user).Error; err != nil {

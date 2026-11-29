@@ -12,6 +12,7 @@ import (
 	"github.com/disgoorg/disgo/events"
 	"github.com/disgoorg/snowflake/v2"
 	"github.com/nicksnyder/go-i18n/v2/i18n"
+	"gorm.io/gorm"
 )
 
 func sendTargetError(event *events.ApplicationCommandInteractionCreate, loc *i18n.Localizer, msgID string, data map[string]interface{}) {
@@ -112,12 +113,20 @@ func init() {
 				return
 			}
 
-			user.Energy -= 1
-
 			if target.BuffHelmet {
-				target.BuffHelmet = false
+				res := b.DB.GormDB.Model(&db.User{}).
+					Where("id = ? AND energy >= ?", user.ID, 1).
+					Update("energy", gorm.Expr("energy - ?", 1))
+				if res.Error != nil {
+					fmt.Println("DB err:", res.Error)
+					return
+				}
+				if res.RowsAffected == 0 {
+					sendTargetError(event, loc, "TargetNoEnergy", nil)
+					return
+				}
 				user.Energy -= 1
-				_ = b.DB.GormDB.Save(&user).Error
+				target.BuffHelmet = false
 				_ = b.DB.GormDB.Save(&target).Error
 				sendTargetError(event, loc, "TargetHelmet", map[string]interface{}{"Target": target.ID})
 				return
@@ -129,6 +138,17 @@ func init() {
 				return
 			}
 
+			res := b.DB.GormDB.Model(&db.User{}).
+				Where("id = ? AND energy >= ?", user.ID, 1).
+				Update("energy", gorm.Expr("energy - ?", 1))
+			if res.Error != nil {
+				fmt.Println("DB err:", res.Error)
+				return
+			}
+			if res.RowsAffected == 0 {
+				sendTargetError(event, loc, "TargetNoEnergy", nil)
+				return
+			}
 			user.Energy -= 1
 
 			var responseText string
