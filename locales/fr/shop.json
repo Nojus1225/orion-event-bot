@@ -7,5 +7,13 @@
   "ShopNotEnoughSnowflakes": "Tu n'as pas assez de flocons pour acheter cet objet.",
   "ShopInventoryFull": "Ton inventaire est plein (2 objets maximum).",
   "ShopBuySuccess": "Tu as acheté **{{.Item}}** !",
-  "NotYourComponent": "Tu ne peux pas interagir avec le menu de quelqu'un d'autre."
+  "NotYourComponent": "Tu ne peux pas interagir avec le menu de quelqu'un d'autre.",
+  "Item_helmet_Name": "Casque Intégral",
+  "Item_helmet_Desc": "Bloque le prochain piège, boule de neige, avalanche ou vol.",
+  "Item_magnet_Name": "Aimant à Flocons",
+  "Item_magnet_Desc": "Vole 10 Flocons aux 2 joueurs les plus proches de ta case.",
+  "Item_wax_Name": "Fart Turbo",
+  "Item_wax_Desc": "Double la distance de ton prochain /ride.",
+  "Item_avalanche_Name": "Pétard d'Avalanche",
+  "Item_avalanche_Desc": "Fait reculer de 3 cases tous les joueurs devant toi qui n'ont pas fini."
 }
