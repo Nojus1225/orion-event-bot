@@ -71,14 +71,8 @@ func getShopData(page, totalPages int, user db.User, loc *i18n.Localizer) discor
 		TemplateData: map[string]interface{}{"Price": item.Price},
 	})
 
-	itemName := item.Name
-	if locName, err := loc.Localize(&i18n.LocalizeConfig{MessageID: fmt.Sprintf("Item_%s_Name", item.ID)}); err == nil && locName != "" {
-		itemName = locName
-	}
-	itemDesc := item.Description
-	if locDesc, err := loc.Localize(&i18n.LocalizeConfig{MessageID: fmt.Sprintf("Item_%s_Desc", item.ID)}); err == nil && locDesc != "" {
-		itemDesc = locDesc
-	}
+	itemName := localizedItemName(loc, item)
+	itemDesc := localizedItemDesc(loc, item)
 
 	content := fmt.Sprintf("### %s %s\n-# %s\n%s", item.Emoji, itemName, itemDesc, priceTxt)
 
@@ -189,7 +183,7 @@ func init() {
 
 				successMsg, _ := loc.Localize(&i18n.LocalizeConfig{
 					MessageID:    "ShopBuySuccess",
-					TemplateData: map[string]interface{}{"Item": fmt.Sprintf("%s %s", item.Emoji, item.Name)},
+					TemplateData: map[string]interface{}{"Item": fmt.Sprintf("%s %s", item.Emoji, localizedItemName(loc, *item))},
 				})
 				followup := discord.NewMessageCreate().WithEphemeral(true).WithContent(successMsg)
 				if _, err := event.Client().Rest.CreateFollowupMessage(event.ApplicationID(), event.Token(), followup); err != nil {

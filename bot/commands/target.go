@@ -42,19 +42,37 @@ func init() {
 				discord.ApplicationCommandOptionUser{
 					Name:        "user",
 					Description: "The user to attack",
-					Required:    true,
+					NameLocalizations: map[discord.Locale]string{
+						discord.LocaleFrench: "joueur",
+					},
+					DescriptionLocalizations: map[discord.Locale]string{
+						discord.LocaleFrench: "Le joueur à cibler",
+					},
+					Required: true,
 				},
 				discord.ApplicationCommandOptionString{
 					Name:        "type",
 					Description: "The type of the attack",
-					Required:    true,
+					NameLocalizations: map[discord.Locale]string{
+						discord.LocaleFrench: "type",
+					},
+					DescriptionLocalizations: map[discord.Locale]string{
+						discord.LocaleFrench: "Le type d'attaque",
+					},
+					Required: true,
 					Choices: []discord.ApplicationCommandOptionChoiceString{
 						{
-							Name:  "snowball",
+							Name: "Snowball",
+							NameLocalizations: map[discord.Locale]string{
+								discord.LocaleFrench: "Boule de neige",
+							},
 							Value: "snowball",
 						},
 						{
-							Name:  "pickpocket",
+							Name: "Pickpocket",
+							NameLocalizations: map[discord.Locale]string{
+								discord.LocaleFrench: "Voler",
+							},
 							Value: "pickpocket",
 						},
 					},

@@ -23,7 +23,7 @@ func init() {
 			Name:        "ride",
 			Description: "Choose a ski slope to descend",
 			DescriptionLocalizations: map[discord.Locale]string{
-				discord.LocaleFrench: "Choisissez une piste de ski à descendre (Verte, Rouge ou Noire)",
+				discord.LocaleFrench: "Descendre une piste de ski",
 			},
 		},
 		Execute: func(b *core.Bot, event *events.ApplicationCommandInteractionCreate) {
@@ -34,10 +34,10 @@ func init() {
 			}
 
 			if user.Energy <= 0 {
-				loc := core.GetLocalizer(event.Locale().String())
+				loc := core.GetLocalizer(event.Locale().Code())
 				if err := event.CreateMessage(discord.NewMessageCreateV2(
 					discord.NewContainer(
-						discord.NewTextDisplay(localizeText(loc, "RideNoEnergy", nil, "You have no energy left.")),
+						discord.NewTextDisplay(utils.LocalizeText(loc, "RideNoEnergy", nil, "You have no energy left.")),
 					).WithAccentColor(0xED4245),
 				).WithFlags(discord.MessageFlagEphemeral)); err != nil {
 					return
@@ -47,11 +47,11 @@ func init() {
 
 			loc := core.GetLocalizer(event.Locale().Code())
 
-			title := localizeText(loc, "RideTitle", nil, "# ⛷️ Ride")
-			prompt := localizeText(loc, "RidePrompt", nil, "Choose which slope to descend: Green, Red, or Black:")
-			btnGreen := localizeText(loc, "RideButtonGreen", nil, "Green Slope")
-			btnRed := localizeText(loc, "RideButtonRed", nil, "Red Slope")
-			btnBlack := localizeText(loc, "RideButtonBlack", nil, "Black Slope")
+			title := utils.LocalizeText(loc, "RideTitle", nil, "# ⛷️ Ride")
+			prompt := utils.LocalizeText(loc, "RidePrompt", nil, "Choose which slope to descend: Green, Red, or Black:")
+			btnGreen := utils.LocalizeText(loc, "RideButtonGreen", nil, "Green Slope")
+			btnRed := utils.LocalizeText(loc, "RideButtonRed", nil, "Red Slope")
+			btnBlack := utils.LocalizeText(loc, "RideButtonBlack", nil, "Black Slope")
 
 			msg := discord.NewMessageCreateV2(
 				discord.NewContainer(
@@ -103,10 +103,10 @@ func init() {
 				energyCost = 2
 				tileToMove, isImmune, isAvalanche = rollSlopeMove("black", nil)
 			default:
-				loc := core.GetLocalizer(event.Locale().String())
+				loc := core.GetLocalizer(event.Locale().Code())
 				if err := event.CreateMessage(discord.NewMessageCreateV2(
 					discord.NewContainer(
-						discord.NewTextDisplay(localizeText(loc, "NotYourComponent", nil, "You cannot interact with someone else's menu.")),
+						discord.NewTextDisplay(utils.LocalizeText(loc, "NotYourComponent", nil, "You cannot interact with someone else's menu.")),
 					).WithAccentColor(0xED4245),
 				).WithFlags(discord.MessageFlagEphemeral)); err != nil {
 					return
@@ -124,7 +124,7 @@ func init() {
 			if res.RowsAffected == 0 {
 				if err := event.CreateMessage(discord.NewMessageCreateV2(
 					discord.NewContainer(
-						discord.NewTextDisplay(localizeText(core.GetLocalizer(event.Locale().String()), "RideNoEnergy", nil, "You have no energy left.")),
+						discord.NewTextDisplay(utils.LocalizeText(core.GetLocalizer(event.Locale().Code()), "RideNoEnergy", nil, "You have no energy left.")),
 					).WithAccentColor(0xED4245),
 				).WithFlags(discord.MessageFlagEphemeral)); err != nil {
 					return
@@ -179,8 +179,8 @@ func init() {
 			var msg discord.MessageUpdate
 			if isAvalanche {
 				loc := core.GetLocalizer(event.Locale().Code())
-				title := localizeText(loc, "RideTitle", nil, "# ⛷️ Ride")
-				body := localizeText(loc, "RideAvalanche", map[string]interface{}{
+				title := utils.LocalizeText(loc, "RideTitle", nil, "# ⛷️ Ride")
+				body := utils.LocalizeText(loc, "RideAvalanche", map[string]interface{}{
 					"newPos": user.Position,
 				}, "")
 				msg = discord.NewMessageUpdateV2(

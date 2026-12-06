@@ -11,6 +11,7 @@ import (
 	"orion-event-bot/bot/board"
 	"orion-event-bot/bot/core"
 	"orion-event-bot/bot/handlers"
+	"orion-event-bot/bot/utils"
 	"orion-event-bot/bot/vars"
 	"orion-event-bot/db"
 
@@ -92,7 +93,7 @@ func executeBoard(b *core.Bot, event *events.ApplicationCommandInteractionCreate
 	})
 	if err != nil {
 		fmt.Println("Error rendering board image:", err)
-		errMsg := localizeText(loc, "BoardRenderError", nil, "Failed to generate the board image.")
+		errMsg := utils.LocalizeText(loc, "BoardRenderError", nil, "Failed to generate the board image.")
 		_, _ = b.Client.Rest.UpdateInteractionResponse(
 			event.ApplicationID(),
 			event.Token(),
@@ -115,25 +116,25 @@ func executeBoard(b *core.Bot, event *events.ApplicationCommandInteractionCreate
 		}
 	}
 
-	title := localizeText(loc, "BoardTitle", nil, "# ⛷️ Winter Rush — Board")
-	lodgeLine := localizeText(loc, "BoardLodge", map[string]interface{}{
+	title := utils.LocalizeText(loc, "BoardTitle", nil, "# ⛷️ Winter Rush - Board")
+	lodgeLine := utils.LocalizeText(loc, "BoardLodge", map[string]interface{}{
 		"LodgeTotal": evt.LodgeTotal,
 		"LodgeGoal":  vars.LodgeGoal,
 		"Percent":    lodgePercent,
-	}, fmt.Sprintf("🏡 **Winter Lodge:** %d / %d (%d%%)", evt.LodgeTotal, vars.LodgeGoal, lodgePercent))
+	}, fmt.Sprintf("🏡 Winter Lodge: %d / %d (%d%%)", evt.LodgeTotal, vars.LodgeGoal, lodgePercent))
 
-	playersLine := localizeText(loc, "BoardActivePlayers", map[string]interface{}{
+	playersLine := utils.LocalizeText(loc, "BoardActivePlayers", map[string]interface{}{
 		"Count": len(activeUsers),
-	}, fmt.Sprintf("🎿 **Active Skiers:** %d", len(activeUsers)))
+	}, fmt.Sprintf("🎿 Active Skiers: %d", len(activeUsers)))
 
 	var posLine string
 	if callerPos >= 1 {
-		posLine = localizeText(loc, "BoardYourPos", map[string]interface{}{
+		posLine = utils.LocalizeText(loc, "BoardYourPos", map[string]interface{}{
 			"Position":   callerPos,
 			"TotalCases": len(vars.Plate),
-		}, fmt.Sprintf("📍 **Your Position:** Tile **%d / %d**", callerPos, len(vars.Plate)))
+		}, fmt.Sprintf("📍 Your Position: Tile %d / %d", callerPos, len(vars.Plate)))
 	} else {
-		posLine = localizeText(loc, "BoardNotStarted", nil, "📍 **Your Position:** Not on the slopes yet.")
+		posLine = utils.LocalizeText(loc, "BoardNotStarted", nil, "📍 Your Position: Not on the slopes yet.")
 	}
 
 	statsBlock := strings.Join([]string{lodgeLine, playersLine, posLine}, "\n")
@@ -167,9 +168,9 @@ func executeBoard(b *core.Bot, event *events.ApplicationCommandInteractionCreate
 }
 
 func buildLeaderboardText(loc *i18n.Localizer, activeUsers []db.User) string {
-	header := localizeText(loc, "BoardLeaderboardTitle", nil, "🏆 **Top 3 Skiers:**")
+	header := utils.LocalizeText(loc, "BoardLeaderboardTitle", nil, "🏆 Top 3 Skiers:")
 	if len(activeUsers) == 0 {
-		empty := localizeText(loc, "BoardLeaderboardEmpty", nil, "_No players on the slopes yet._")
+		empty := utils.LocalizeText(loc, "BoardLeaderboardEmpty", nil, "_No players on the slopes yet._")
 		return header + "\n" + empty
 	}
 
@@ -183,11 +184,11 @@ func buildLeaderboardText(loc *i18n.Localizer, activeUsers []db.User) string {
 	lines = append(lines, header)
 	for i := 0; i < limit; i++ {
 		u := activeUsers[i]
-		entry := localizeText(loc, "BoardLeaderboardEntry", map[string]interface{}{
+		entry := utils.LocalizeText(loc, "BoardLeaderboardEntry", map[string]interface{}{
 			"Medal":    medals[i],
 			"UserID":   u.ID,
 			"Position": u.Position,
-		}, fmt.Sprintf("%s <@%s> — Tile **%d**", medals[i], u.ID, u.Position))
+		}, fmt.Sprintf("%s <@%s> - Tile %d", medals[i], u.ID, u.Position))
 		lines = append(lines, entry)
 	}
 	return strings.Join(lines, "\n")
@@ -196,18 +197,15 @@ func buildLeaderboardText(loc *i18n.Localizer, activeUsers []db.User) string {
 func buildBoardLabels(loc *i18n.Localizer, localeKey string) board.BoardLabels {
 	return board.BoardLabels{
 		LocaleKey:  localeKey,
-		LodgeLabel: localizeText(loc, "ImageLodgeLabel", nil, "Mountain Refuge Progress"),
-		StartLabel: localizeText(loc, "ImageStartLabel", nil, "START"),
+		LodgeLabel: utils.LocalizeText(loc, "ImageLodgeLabel", nil, "Mountain Refuge Progress"),
+		StartLabel: utils.LocalizeText(loc, "ImageStartLabel", nil, "START"),
 	}
 }
 
-func localizeText(loc *i18n.Localizer, id string, data map[string]interface{}, fallback string) string {
-	msg, err := loc.Localize(&i18n.LocalizeConfig{
-		MessageID:    id,
-		TemplateData: data,
-	})
-	if err != nil || msg == "" {
-		return fallback
-	}
-	return msg
+func localizedItemName(loc *i18n.Localizer, item vars.ItemDef) string {
+	return utils.LocalizeText(loc, fmt.Sprintf("Item_%s_Name", item.ID), nil, item.Name)
+}
+
+func localizedItemDesc(loc *i18n.Localizer, item vars.ItemDef) string {
+	return utils.LocalizeText(loc, fmt.Sprintf("Item_%s_Desc", item.ID), nil, item.Description)
 }

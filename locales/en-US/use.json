@@ -2,5 +2,13 @@
   "UseName": "use",
   "UseDescription": "Use an object from your inventory",
   "UseItemNotFound": "This item does not exist.",
-  "UseError": "❌ {{.Error}}"
+  "UseError": "❌ {{.Error}}",
+  "UseHelmetAlready": "You already have a helmet equipped.",
+  "UseHelmetSuccess": "🛡️ You equipped the Full-Face Helmet! Your next hit is negated.",
+  "UseMagnetWithTargets": "🧲 Your magnet pulled {{.Stolen}} Snowflakes from {{.Targets}}!",
+  "UseMagnetNoTargets": "🧲 Your magnet pulled {{.Stolen}} Snowflakes from nearby skiers!",
+  "UseWaxAlready": "You already applied Turbo Ski Wax.",
+  "UseWaxSuccess": "🎿 You waxed your skis! Your next /ride distance will be doubled.",
+  "UseAvalancheWithTargets": "🧨 BOOM! An avalanche pushed back {{.Count}} skier(s) ({{.Targets}}) ahead of you by 3 tiles!",
+  "UseAvalancheNoTargets": "🧨 BOOM! An avalanche pushed back {{.Count}} skier(s) ahead of you by 3 tiles!"
 }

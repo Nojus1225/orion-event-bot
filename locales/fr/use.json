@@ -2,5 +2,13 @@
   "UseName": "utiliser",
   "UseDescription": "Utiliser un objet de ton inventaire",
   "UseItemNotFound": "Cet objet n'existe pas.",
-  "UseError": "❌ {{.Error}}"
+  "UseError": "❌ {{.Error}}",
+  "UseHelmetAlready": "Tu as déjà un casque équipé.",
+  "UseHelmetSuccess": "🛡️ Tu as équipé le Casque Intégral ! La prochaine attaque ou piège sera bloqué.",
+  "UseMagnetWithTargets": "🧲 Ton aimant a volé {{.Stolen}} Flocons à {{.Targets}} !",
+  "UseMagnetNoTargets": "🧲 Ton aimant a volé {{.Stolen}} Flocons aux skieurs proches !",
+  "UseWaxAlready": "Tu as déjà appliqué le Fart Turbo.",
+  "UseWaxSuccess": "🎿 Tu as farté tes skis ! La distance de ton prochain /ride sera doublée.",
+  "UseAvalancheWithTargets": "🧨 BOUM ! Une avalanche a fait reculer {{.Count}} joueur(s) ({{.Targets}}) devant toi de 3 cases !",
+  "UseAvalancheNoTargets": "🧨 BOUM ! Une avalanche a fait reculer {{.Count}} joueur(s) devant toi de 3 cases !"
 }

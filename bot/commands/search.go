@@ -74,7 +74,7 @@ func init() {
 					message, _ = loc.Localize(&i18n.LocalizeConfig{
 						MessageID: "SearchFoundItem",
 						TemplateData: map[string]interface{}{
-							"Item": rItem.Name,
+							"Item": localizedItemName(loc, rItem),
 						},
 					})
 				}

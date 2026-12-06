@@ -8,7 +8,7 @@
   "TargetHelmet": "🛡️ <@{{.Target}}> was protected by a Full-Face Helmet!",
   "TargetTooFarBehind": "You cannot target a player more than 2 places below you.",
   "TargetSnowballSuccess": "❄️ You threw a snowball at <@{{.Target}}>! They were pushed back 2 tiles.",
-  "TargetPickpocketSuccess": "💰 You pickpocketed **{{.Stolen}} Snowflakes** from <@{{.Target}}>!",
+  "TargetPickpocketSuccess": "💰 You pickpocketed {{.Stolen}} Snowflakes from <@{{.Target}}>!",
   "TargetPickpocketFail": "🕵️ You tried to pickpocket <@{{.Target}}>, but failed!",
   "TargetNotEnoughSnowflakes": "<@{{.Target}}> doesn't have enough snowflakes to pickpocket (minimum 15).",
   "TargetNotParticipating": "<@{{.Target}}> is not participating in the event."

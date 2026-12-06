@@ -3,7 +3,7 @@
   "LodgeTitle": "# 🏡 Lodge",
   "LodgeDescription": "Put snowflakes in the lodge",
   "LodgeNotEnoughSnowflakes": "You don't have enough snowflakes to put in the lodge.",
-  "LodgeMaxDonation": "You can donate a maximum of 25 snowflakes by day.",
+  "LodgeMaxDonation": "You can donate a maximum of 25 snowflakes per day.",
   "LodgeSuccess": "You put {{.Snowflakes}} snowflakes in the lodge!",
   "LodgeGoalExceeded": "You cannot donate that many snowflakes, the lodge goal ({{.Goal}}) would be exceeded! ({{.Remaining}} remaining)"
 }

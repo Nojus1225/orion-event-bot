@@ -30,9 +30,15 @@ func init() {
 				discord.ApplicationCommandOptionInt{
 					Name:        "snowflakes",
 					Description: "Number of snowflakes to put in the lodge",
-					Required:    true,
-					MinValue:    ptrTo(1),
-					MaxValue:    ptrTo(25),
+					NameLocalizations: map[discord.Locale]string{
+						discord.LocaleFrench: "flocons",
+					},
+					DescriptionLocalizations: map[discord.Locale]string{
+						discord.LocaleFrench: "Nombre de flocons à déposer dans le chalet",
+					},
+					Required: true,
+					MinValue: ptrTo(1),
+					MaxValue: ptrTo(25),
 				},
 			},
 		},

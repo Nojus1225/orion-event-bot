@@ -6,6 +6,7 @@ import (
 
 	"orion-event-bot/bot/core"
 	"orion-event-bot/bot/handlers"
+	"orion-event-bot/bot/utils"
 	"orion-event-bot/bot/vars"
 	"orion-event-bot/db"
 
@@ -41,8 +42,14 @@ func init() {
 			Description: "Use an object from your inventory",
 			Options: []discord.ApplicationCommandOption{
 				discord.ApplicationCommandOptionString{
-					Name:         "object",
-					Description:  "The object to use.",
+					Name:        "object",
+					Description: "The object to use.",
+					NameLocalizations: map[discord.Locale]string{
+						discord.LocaleFrench: "objet",
+					},
+					DescriptionLocalizations: map[discord.Locale]string{
+						discord.LocaleFrench: "L'objet à utiliser",
+					},
 					Required:     true,
 					Autocomplete: true,
 				},
@@ -54,6 +61,7 @@ func init() {
 				return
 			}
 			query := strings.TrimSpace(option.String())
+			loc := core.GetLocalizer(event.Locale().Code())
 
 			var user db.User
 			if err := b.DB.GormDB.Where("id = ?", event.User().ID.String()).First(&user).Error; err != nil {
@@ -76,8 +84,10 @@ func init() {
 				if !ok {
 					continue
 				}
-				if fuzzyMatch(string(item.ID), query) || fuzzyMatch(item.Name, query) || fuzzyMatch(item.Description, query) {
-					name := fmt.Sprintf("%s %s (x%d)", item.Emoji, item.Name, counts[id])
+				itemName := localizedItemName(loc, item)
+				itemDesc := localizedItemDesc(loc, item)
+				if fuzzyMatch(string(item.ID), query) || fuzzyMatch(item.Name, query) || fuzzyMatch(itemName, query) || fuzzyMatch(itemDesc, query) {
+					name := fmt.Sprintf("%s %s (x%d)", item.Emoji, itemName, counts[id])
 					choices = append(choices, discord.AutocompleteChoiceString{
 						Name:  name,
 						Value: string(item.ID),
@@ -124,6 +134,9 @@ func init() {
 				DB:         b.DB.GormDB,
 				User:       &user,
 				AllPlayers: allPlayers,
+				Localize: func(id string, data map[string]interface{}, fallback string) string {
+					return utils.LocalizeText(loc, id, data, fallback)
+				},
 			}
 
 			res, err := item.Use(&ctx)

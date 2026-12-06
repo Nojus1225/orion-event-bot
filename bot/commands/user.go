@@ -26,6 +26,12 @@ func init() {
 				discord.ApplicationCommandOptionUser{
 					Name:        "user",
 					Description: "The user",
+					NameLocalizations: map[discord.Locale]string{
+						discord.LocaleFrench: "utilisateur",
+					},
+					DescriptionLocalizations: map[discord.Locale]string{
+						discord.LocaleFrench: "Le joueur à consulter",
+					},
 				},
 			},
 		},
@@ -63,7 +69,7 @@ func init() {
 			var invItems []string
 			for _, itemID := range user.Inventory {
 				if item, ok := vars.Items[vars.ItemID(itemID)]; ok {
-					invItems = append(invItems, fmt.Sprintf("%s %s", item.Emoji, item.Name))
+					invItems = append(invItems, fmt.Sprintf("%s %s", item.Emoji, localizedItemName(loc, item)))
 				} else {
 					invItems = append(invItems, itemID)
 				}
