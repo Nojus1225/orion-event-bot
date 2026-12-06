@@ -96,6 +96,15 @@ func GetMessageByTileType(tile vars.PlateCase, user discord.User, u db.User, loc
 				discord.NewTextDisplay(title),
 				discord.NewTextDisplay(body),
 			).WithAccessory(discord.NewThumbnail(*user.AvatarURL())),
-		),
+		).WithAccentColor(accentColorForTile(tile.SpecialCase)),
 	)
+}
+
+func accentColorForTile(specialCase vars.SpecialCaseType) int {
+	switch specialCase {
+	case vars.SpecialCaseTree, vars.SpecialCaseRavine, vars.SpecialCaseYeti, vars.SpecialCaseSlush:
+		return 0xED4245
+	default:
+		return 0x5865F2
+	}
 }

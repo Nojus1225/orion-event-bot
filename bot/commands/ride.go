@@ -38,7 +38,7 @@ func init() {
 				if err := event.CreateMessage(discord.NewMessageCreateV2(
 					discord.NewContainer(
 						discord.NewTextDisplay(localizeText(loc, "RideNoEnergy", nil, "You have no energy left.")),
-					),
+					).WithAccentColor(0xED4245),
 				).WithFlags(discord.MessageFlagEphemeral)); err != nil {
 					return
 				}
@@ -64,7 +64,7 @@ func init() {
 						discord.NewDangerButton(btnRed, "ride-buttonRed-"+event.User().ID.String()).WithDisabled(!(user.Energy >= 1)),
 						discord.NewSecondaryButton(btnBlack, "ride-buttonBlack-"+event.User().ID.String()).WithDisabled(!(user.Energy >= 2)),
 					),
-				),
+				).WithAccentColor(0x5865F2),
 			)
 
 			err := event.CreateMessage(msg)
@@ -107,7 +107,7 @@ func init() {
 				if err := event.CreateMessage(discord.NewMessageCreateV2(
 					discord.NewContainer(
 						discord.NewTextDisplay(localizeText(loc, "NotYourComponent", nil, "You cannot interact with someone else's menu.")),
-					),
+					).WithAccentColor(0xED4245),
 				).WithFlags(discord.MessageFlagEphemeral)); err != nil {
 					return
 				}
@@ -125,7 +125,7 @@ func init() {
 				if err := event.CreateMessage(discord.NewMessageCreateV2(
 					discord.NewContainer(
 						discord.NewTextDisplay(localizeText(core.GetLocalizer(event.Locale().String()), "RideNoEnergy", nil, "You have no energy left.")),
-					),
+					).WithAccentColor(0xED4245),
 				).WithFlags(discord.MessageFlagEphemeral)); err != nil {
 					return
 				}
@@ -189,7 +189,7 @@ func init() {
 							discord.NewTextDisplay(title),
 							discord.NewTextDisplay(body),
 						).WithAccessory(discord.NewThumbnail(event.User().EffectiveAvatarURL())),
-					),
+					).WithAccentColor(0xED4245),
 				)
 			} else {
 				msg = utils.GetMessageByTileType(newTile, event.User(), user, event.Locale().Code())
