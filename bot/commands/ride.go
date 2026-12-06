@@ -95,19 +95,13 @@ func init() {
 			switch customId {
 			case "ride-buttonGreen-" + event.User().ID.String():
 				energyCost = 1
-				tileToMove = rand.Intn(2)
-				isImmune = true
+				tileToMove, isImmune, isAvalanche = rollSlopeMove("green", nil)
 			case "ride-buttonRed-" + event.User().ID.String():
 				energyCost = 1
-				tileToMove = rand.Intn(4)
+				tileToMove, isImmune, isAvalanche = rollSlopeMove("red", nil)
 			case "ride-buttonBlack-" + event.User().ID.String():
 				energyCost = 2
-				if rand.Intn(10) <= 5 {
-					tileToMove = rand.Intn(3) + 3
-				} else {
-					tileToMove = -3
-					isAvalanche = true
-				}
+				tileToMove, isImmune, isAvalanche = rollSlopeMove("black", nil)
 			default:
 				loc := core.GetLocalizer(event.Locale().String())
 				if err := event.CreateMessage(discord.NewMessageCreateV2(
@@ -139,26 +133,14 @@ func init() {
 			}
 			user.Energy -= energyCost
 
-			if !isImmune {
-				switch currentTile.SpecialCase {
-				case vars.SpecialCaseSlush:
-				case vars.SpecialCaseChairlift:
-					tileToMove = int(tileToMove / 2)
-				}
-			}
-
-			if isAvalanche && user.BuffHelmet {
-				tileToMove = 0
-				isAvalanche = false
-				user.BuffHelmet = false
-			}
-
-			if user.BuffWax {
-				if tileToMove > 0 {
-					tileToMove *= 2
-				}
-				user.BuffWax = false
-			}
+			tileToMove, isAvalanche, user.BuffHelmet, user.BuffWax = applyRideModifiers(
+				tileToMove,
+				isImmune,
+				isAvalanche,
+				currentTile.SpecialCase,
+				user.BuffHelmet,
+				user.BuffWax,
+			)
 
 			newTilePos := user.Position + tileToMove
 			if newTilePos < 0 {
@@ -218,4 +200,64 @@ func init() {
 			}
 		},
 	})
+}
+
+func rollSlopeMove(slope string, rng *rand.Rand) (tileToMove int, isImmune bool, isAvalanche bool) {
+	intn := rand.Intn
+	if rng != nil {
+		intn = rng.Intn
+	}
+
+	switch slope {
+	case "green":
+		return intn(2) + 1, true, false
+	case "red":
+		return intn(4) + 1, false, false
+	case "black":
+		if intn(10) <= 5 {
+			return intn(3) + 3, false, false
+		}
+		return -3, false, true
+	default:
+		return 0, false, false
+	}
+}
+
+func applyRideModifiers(
+	tileToMove int,
+	isImmune bool,
+	isAvalanche bool,
+	currentSpecial vars.SpecialCaseType,
+	hasHelmet bool,
+	hasWax bool,
+) (newMove int, newAvalanche bool, newHelmet bool, newWax bool) {
+	newMove = tileToMove
+	newAvalanche = isAvalanche
+	newHelmet = hasHelmet
+	newWax = hasWax
+
+	if !isImmune && newMove > 0 {
+		switch currentSpecial {
+		case vars.SpecialCaseSlush, vars.SpecialCaseChairlift:
+			newMove /= 2
+			if newMove < 1 {
+				newMove = 1
+			}
+		}
+	}
+
+	if newAvalanche && newHelmet {
+		newMove = 0
+		newAvalanche = false
+		newHelmet = false
+	}
+
+	if newWax {
+		if newMove > 0 {
+			newMove *= 2
+		}
+		newWax = false
+	}
+
+	return newMove, newAvalanche, newHelmet, newWax
 }
